@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Backend checks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install backend dependencies
+        run: |
+          if [ -f backend/requirements.txt ]; then
+            python -m pip install -r backend/requirements.txt
+          else
+            echo "::notice::Backend dependency installation skipped: backend/requirements.txt is not present yet."
+          fi
+
+      - name: Run backend tests
+        run: |
+          if [ ! -d backend/app ] || [ ! -d backend/tests ] || [ ! -f backend/requirements.txt ]; then
+            echo "::notice::Backend tests skipped: backend/app, backend/tests, and backend/requirements.txt are required."
+            exit 0
+          fi
+
+          python -m pytest backend/tests
