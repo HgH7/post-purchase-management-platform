@@ -37,7 +37,8 @@ jobs:
             exit 0
           fi
 
-          python -m pytest backend/tests
+          cd backend
+          python -m pytest tests
 
   frontend:
     name: Frontend checks
