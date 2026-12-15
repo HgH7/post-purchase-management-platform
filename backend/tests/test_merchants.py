@@ -1,4 +1,4 @@
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import pytest
 from fastapi import FastAPI
@@ -113,7 +113,7 @@ def test_platform_admin_can_create_list_view_update_and_deactivate_merchant(
     assert update_response.json()["name"] == "Updated Shop"
 
     merchant_user = User(
-        merchant_id=merchant_id,
+        merchant_id=UUID(merchant_id),
         email="linked-merchant-user@example.com",
         password_hash="not-used-by-these-tests",
         role="merchant",
@@ -137,7 +137,7 @@ def test_platform_admin_can_create_list_view_update_and_deactivate_merchant(
     assert activate_response.status_code == 200
     assert activate_response.json()["is_active"] is True
 
-    saved_merchant = db_session.get(Merchant, merchant_id)
+    saved_merchant = db_session.get(Merchant, UUID(merchant_id))
     assert saved_merchant is not None
     assert saved_merchant.name == "Updated Shop"
     assert saved_merchant.is_active is True
