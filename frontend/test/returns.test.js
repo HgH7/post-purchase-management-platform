@@ -6,13 +6,18 @@ import { createReturn, getReturn, listReturns, updateReturnStatus } from "../src
 test("request lists send pagination, status, and the merchant token", async (context) => {
   const result = { page: 2, page_size: 5, total: 6, items: [{ id: "request-1" }] };
   context.mock.method(globalThis, "fetch", async (url, options) => {
-    assert.equal(url, "http://localhost:8000/api/v1/returns?page=2&page_size=5&status=approved");
+    assert.equal(url, "http://localhost:8000/api/v1/returns?page=2&page_size=5&status=approved&order_id=order-1");
     assert.equal(options.method, "GET");
     assert.equal(options.headers.Authorization, "Bearer merchant-token");
     return { ok: true, json: async () => result };
   });
 
-  assert.deepEqual(await listReturns("merchant-token", { page: 2, page_size: 5, status: "approved" }), result);
+  assert.deepEqual(await listReturns("merchant-token", {
+    page: 2,
+    page_size: 5,
+    status: "approved",
+    order_id: "order-1",
+  }), result);
 });
 
 test("create, view, and update use the returns API contract", async (context) => {

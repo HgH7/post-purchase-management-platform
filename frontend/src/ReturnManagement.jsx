@@ -169,7 +169,7 @@ function RequestDetails({ token, requestId, onUpdated }) {
   );
 }
 
-export default function ReturnManagement({ token, onSignOut, onOrders }) {
+export default function ReturnManagement({ token, onSignOut, onOrders, onRefunds }) {
   const [list, setList] = useState(null);
   const [page, setPage] = useState(1);
   const [filter, setFilter] = useState("");
@@ -208,6 +208,7 @@ export default function ReturnManagement({ token, onSignOut, onOrders }) {
         <h1>Returns &amp; exchanges</h1>
         <div className="merchant-actions">
           <button className="secondary" onClick={onOrders}>Orders</button>
+          <button className="secondary" onClick={onRefunds}>Refunds</button>
           <button className="secondary" onClick={onSignOut}>Sign out</button>
         </div>
       </header>
