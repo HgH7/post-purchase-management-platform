@@ -81,6 +81,9 @@ jobs:
             npm ci --prefix frontend
           fi
 
+      - name: Run frontend tests
+        run: npm test --prefix frontend
+
       - name: Build frontend
         run: |
           if [ ! -f frontend/package.json ] || [ ! -f frontend/package-lock.json ] || [ ! -d frontend/src ]; then
