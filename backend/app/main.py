@@ -4,6 +4,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.routes.auth import router as auth_router
+from app.api.routes.merchants import router as merchants_router
 from app.api.routes.orders import router as orders_router
 
 
@@ -22,6 +23,7 @@ app.add_middleware(
 )
 
 app.include_router(auth_router, prefix="/api/v1/auth")
+app.include_router(merchants_router, prefix="/api/v1/merchants")
 app.include_router(orders_router, prefix="/api/v1/orders")
 
 

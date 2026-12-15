@@ -1,6 +1,5 @@
 # Post-Purchase Management Platform
 
-A platform for ecommerce businesses to manage post-purchase operations. The application includes a React + Vite merchant order screen and a FastAPI backend. Merchants can create, browse, filter, and update their own orders.
 
 ## Requirements
 
@@ -51,7 +50,6 @@ npm ci
 npm run dev
 ```
 
-Open the local address printed by Vite. The page signs in through the existing authentication API and calls the order endpoints using `VITE_API_BASE_URL` from `frontend/.env`. Use an existing merchant account; this project does not provide public registration.
 
 ## Run backend tests
 
