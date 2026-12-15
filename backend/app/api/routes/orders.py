@@ -11,21 +11,10 @@ from app.api.dependencies import require_merchant
 from app.db.session import get_db
 from app.models import Order, User
 from app.schemas.orders import OrderCreate, OrderListResponse, OrderResponse, OrderStatus, OrderUpdate
+from app.services.orders import get_order_for_merchant
 
 
 router = APIRouter(tags=["orders"])
-
-
-def get_order_for_merchant(db: Session, order_id: UUID, merchant_id: UUID) -> Order:
-    """Look up an order inside the authenticated merchant's data only."""
-    order = (
-        db.query(Order)
-        .filter(Order.id == order_id, Order.merchant_id == merchant_id)
-        .first()
-    )
-    if order is None:
-        raise HTTPException(status_code=404, detail="Order not found.")
-    return order
 
 
 def commit_order(db: Session, order: Order) -> Order:

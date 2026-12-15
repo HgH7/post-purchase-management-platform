@@ -89,6 +89,17 @@ The merchant order API is under `/api/v1/orders`:
 
 The current order statuses are `pending`, `processing`, `shipped`, `delivered`, and `cancelled`. Tracking is stored as entered; the application does not contact shipping providers or process payments.
 
+## Returns and exchanges
+
+Merchants can open **Returns & exchanges** from the Orders screen. Select an order, choose return or exchange, and enter a reason. Open an existing request to read its details and change its status.
+
+- `GET /api/v1/returns` lists the signed-in merchant's requests. It accepts `page`, `page_size`, and `status`.
+- `POST /api/v1/returns` creates a request with `order_id`, `request_type` (`return` or `exchange`), and `reason`. The order must belong to the signed-in merchant.
+- `GET /api/v1/returns/{return_id}` returns one of the merchant's requests.
+- `PATCH /api/v1/returns/{return_id}` updates only `status`.
+
+New requests start as `requested`. The supported statuses are `requested`, `approved`, `rejected`, and `completed`. This feature uses the `returns` table from the initial database migration.
+
 ## Run frontend tests
 
 From the repository root:

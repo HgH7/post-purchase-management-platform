@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { getCurrentUser, login } from "./api/orders.js";
 import MerchantManagement from "./MerchantManagement.jsx";
 import OrderManagement from "./OrderManagement.jsx";
+import ReturnManagement from "./ReturnManagement.jsx";
 import "./styles.css";
 
 function App() {
@@ -11,6 +12,7 @@ function App() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [checkingSession, setCheckingSession] = useState(Boolean(token));
+  const [merchantPage, setMerchantPage] = useState("orders");
 
   useEffect(() => {
     if (!token) return;
@@ -51,6 +53,7 @@ function App() {
     sessionStorage.removeItem("accessToken");
     setToken(null);
     setRole(null);
+    setMerchantPage("orders");
   }
 
   if (token && checkingSession) {
@@ -75,7 +78,12 @@ function App() {
 
   // This selects the matching screen; protected API routes still enforce permissions.
   if (role === "platform_admin") return <MerchantManagement token={token} onSignOut={signOut} />;
-  if (role === "merchant") return <OrderManagement token={token} onSignOut={signOut} />;
+  if (role === "merchant") {
+    if (merchantPage === "returns") {
+      return <ReturnManagement token={token} onSignOut={signOut} onOrders={() => setMerchantPage("orders")} />;
+    }
+    return <OrderManagement token={token} onSignOut={signOut} onReturns={() => setMerchantPage("returns")} />;
+  }
 
   return <main className="login-page"><p className="message error" role="alert">{error || "Unable to load your account."}</p></main>;
 }

@@ -189,6 +189,50 @@ input:focus {
   gap: 14px;
 }
 
+.merchant-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.request-sidebar {
+  display: grid;
+  gap: 22px;
+}
+
+.request-form textarea {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #d8e2dc;
+  border-radius: 8px;
+  color: inherit;
+  font: inherit;
+  resize: vertical;
+}
+
+.request-form .pagination {
+  margin-top: 0;
+}
+
+.request-form button:disabled,
+.request-details button:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+.request-details dt {
+  font-weight: 650;
+}
+
+.request-details dd {
+  margin: 4px 0 12px;
+  overflow-wrap: anywhere;
+}
+
+.request-reason {
+  white-space: pre-wrap;
+}
+
 .form-row {
   display: grid;
   grid-template-columns: 1fr 90px;
