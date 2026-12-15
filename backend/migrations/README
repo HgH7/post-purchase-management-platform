@@ -1,0 +1,3 @@
+Database schema changes are managed with Alembic. To add a migration, run
+`alembic revision --autogenerate -m "describe the change"` from backend/.
+Review the generated file before applying it with `alembic upgrade head`.
