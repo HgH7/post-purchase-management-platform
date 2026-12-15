@@ -1,6 +1,6 @@
 # Post-Purchase Management Platform
 
-A platform for ecommerce businesses to manage post-purchase operations. The current starter includes a React + Vite frontend and a FastAPI health endpoint.
+A platform for ecommerce businesses to manage post-purchase operations. It includes a React + Vite frontend and a FastAPI backend with authentication and Platform Admin merchant management.
 
 ## Requirements
 
@@ -51,7 +51,7 @@ npm ci
 npm run dev
 ```
 
-Open the local address printed by Vite. The page calls the backend health check using `VITE_API_BASE_URL` from `frontend/.env`.
+Open the local address printed by Vite. Sign in with a Platform Admin account to create, view, update, activate, and deactivate merchant accounts. The page uses `VITE_API_BASE_URL` from `frontend/.env` for API requests.
 
 ## Run backend tests
 
