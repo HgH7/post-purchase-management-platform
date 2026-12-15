@@ -1,6 +1,5 @@
 # Post-Purchase Management Platform
 
-A platform for ecommerce businesses to manage post-purchase operations. It includes a React + Vite frontend and a FastAPI backend with authentication and Platform Admin merchant management.
 
 ## Requirements
 
@@ -51,7 +50,6 @@ npm ci
 npm run dev
 ```
 
-Open the local address printed by Vite. Sign in with a Platform Admin account to create, view, update, activate, and deactivate merchant accounts. The page uses `VITE_API_BASE_URL` from `frontend/.env` for API requests.
 
 ## Run backend tests
 
@@ -79,3 +77,25 @@ python -m alembic upgrade head
 ```
 
 New schema changes should use reviewed Alembic migrations. GitHub Actions runs the migrations and database tests against PostgreSQL 16.
+
+## Order management
+
+The merchant order API is under `/api/v1/orders`:
+
+- `GET /api/v1/orders` lists the signed-in merchant's orders. It accepts `page`, `page_size`, `status`, `date_from`, and `date_to` query parameters.
+- `POST /api/v1/orders` creates an order for the signed-in merchant.
+- `GET /api/v1/orders/{order_id}` views one of that merchant's orders.
+- `PATCH /api/v1/orders/{order_id}` updates permitted order fields, including status and a manually entered tracking number.
+
+The current order statuses are `pending`, `processing`, `shipped`, `delivered`, and `cancelled`. Tracking is stored as entered; the application does not contact shipping providers or process payments.
+
+## Run frontend tests
+
+From the repository root:
+
+```bash
+npm test --prefix frontend
+npm run build --prefix frontend
+```
+
+GitHub Actions runs these frontend tests and builds the production bundle.

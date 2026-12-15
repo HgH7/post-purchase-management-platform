@@ -1,6 +1,25 @@
 import { useEffect, useState } from "react";
+import {
+  createOrder,
+  getCurrentUser,
+  getOrder,
+  listOrders,
+  login,
+  updateOrder,
+} from "./api/orders.js";
+import "./styles.css";
 
-const apiBaseUrl = import.meta.env.VITE_API_BASE_URL || "http://localhost:8000";
+const emptyForm = {
+  external_order_number: "",
+  customer_name: "",
+  customer_email: "",
+  order_date: "",
+  total_amount: "",
+  currency: "USD",
+  status: "pending",
+  tracking_number: "",
+};
+const statuses = ["pending", "processing", "shipped", "delivered", "cancelled"];
 
 async function readResponse(response) {
   const result = await response.json().catch(() => ({}));
@@ -73,6 +92,56 @@ function App() {
       .catch((error) => {
         if (error.name !== "AbortError") setPageError(error.message);
       });
+      setMessage("");
+    } catch (reason) {
+      setError(reason.message);
+    }
+  }
+
+  async function handleSave(event) {
+    event.preventDefault();
+    setError("");
+    const payload = {
+      ...form,
+      order_date: new Date(form.order_date).toISOString(),
+      total_amount: Number(form.total_amount),
+      tracking_number: form.tracking_number || null,
+    };
+    try {
+      if (editingId) {
+        await updateOrder(token, editingId, payload);
+        setMessage("Order updated.");
+      } else {
+        await createOrder(token, payload);
+        setMessage("Order created.");
+      }
+      setForm(emptyForm);
+      setEditingId(null);
+      await loadOrders();
+    } catch (reason) {
+      setError(reason.message);
+    }
+  }
+
+  async function applyFilters(event) {
+    event.preventDefault();
+    const nextPage = 1;
+    setPage(nextPage);
+    try {
+      await loadOrders(token, nextPage, filters);
+    } catch (reason) {
+      setError(reason.message);
+    }
+  }
+
+  async function changePage(nextPage) {
+    setPage(nextPage);
+    try {
+      await loadOrders(token, nextPage);
+    } catch (reason) {
+      setError(reason.message);
+    }
+  }
 
     return () => controller.abort();
   }, [token, selectedId, refreshKey]);
