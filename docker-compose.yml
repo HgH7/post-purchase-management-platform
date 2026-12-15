@@ -1,0 +1,14 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: post_purchase
+    ports:
+      - "5432:5432"
+    volumes:
+      - post_purchase_data:/var/lib/postgresql/data
+
+volumes:
+  post_purchase_data:

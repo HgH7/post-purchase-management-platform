@@ -48,3 +48,19 @@ With the backend virtual environment active:
 cd backend
 python -m pytest tests
 ```
+
+## Run the backend database
+
+Start the local PostgreSQL database from the repository root:
+
+```bash
+docker compose up -d db
+```
+
+The example `backend/.env` points to this database. From `backend/`, apply the schema migration:
+
+```bash
+python -m alembic upgrade head
+```
+
+New schema changes should use reviewed Alembic migrations. GitHub Actions runs the migrations and database tests against PostgreSQL 16.
