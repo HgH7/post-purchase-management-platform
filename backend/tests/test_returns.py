@@ -138,6 +138,13 @@ def test_list_filters_and_paginates_only_merchant_requests(client, db_session):
     }
 
     response = client.get(
+        RETURNS_URL, headers=headers, params={"order_id": str(order.id)}
+    )
+    assert response.status_code == 200
+    assert response.json()["total"] == 3
+    assert all(row["order_id"] == str(order.id) for row in response.json()["items"])
+
+    response = client.get(
         RETURNS_URL, headers=headers, params={"status": "completed", "page": 2, "page_size": 1}
     )
     assert response.status_code == 200
