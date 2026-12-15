@@ -18,7 +18,7 @@ const emptyForm = {
 };
 const statuses = ["pending", "processing", "shipped", "delivered", "cancelled"];
 
-function OrderManagement({ token, onSignOut }) {
+function OrderManagement({ token, onSignOut, onReturns }) {
   const [orders, setOrders] = useState([]);
   const [page, setPage] = useState(1);
   const [total, setTotal] = useState(0);
@@ -103,7 +103,10 @@ function OrderManagement({ token, onSignOut }) {
     <main className="orders-page">
       <header className="order-topbar">
         <div><p className="eyebrow">Merchant workspace</p><h1>Orders</h1></div>
-        <button className="secondary" onClick={onSignOut}>Sign out</button>
+        <div className="merchant-actions">
+          <button className="secondary" onClick={onReturns}>Returns &amp; exchanges</button>
+          <button className="secondary" onClick={onSignOut}>Sign out</button>
+        </div>
       </header>
       {message && <p className="notice" role="status">{message}</p>}
       {error && <p className="error" role="alert">{error}</p>}
