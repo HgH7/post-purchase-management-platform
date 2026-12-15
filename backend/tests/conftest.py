@@ -3,6 +3,7 @@ import os
 import pytest
 from sqlalchemy import create_engine, event
 from sqlalchemy.orm import sessionmaker
+from sqlalchemy.pool import StaticPool
 
 from app.models import Base
 
@@ -11,7 +12,12 @@ from app.models import Base
 def db_session():
     """Create a clean test database for each test."""
     database_url = os.getenv("TEST_DATABASE_URL", "sqlite://")
-    engine = create_engine(database_url)
+    engine_options = {}
+    if database_url.startswith("sqlite"):
+        # FastAPI's TestClient runs requests on another thread.
+        engine_options["connect_args"] = {"check_same_thread": False}
+        engine_options["poolclass"] = StaticPool
+    engine = create_engine(database_url, **engine_options)
 
     if database_url.startswith("sqlite"):
         @event.listens_for(engine, "connect")

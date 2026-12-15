@@ -25,7 +25,20 @@ Start the API from the `backend` directory:
 uvicorn app.main:app --reload --env-file .env
 ```
 
+Before signing in, set `JWT_SECRET_KEY` in `backend/.env` to a private random value of at least 32 characters. You can generate one with:
+
+```bash
+python -c "import secrets; print(secrets.token_urlsafe(32))"
+```
+
 The API documentation is at `http://localhost:8000/docs`. The health check is at `http://localhost:8000/health` and returns `{"status":"ok"}`. It confirms that the API is running; it does not check a database connection.
+
+## Authentication API
+
+- `POST /api/v1/auth/login` accepts form fields named `username` (enter the user's email) and `password`. It returns a bearer access token.
+- `GET /api/v1/auth/me` returns the signed-in user's ID, email, role, and merchant ID when applicable. Send the token in `Authorization: Bearer <access-token>`.
+
+The backend reads users from the shared SQLAlchemy `User` model. There is no public registration endpoint. Passwords are hashed with Argon2, and access tokens expire after 30 minutes. Role and merchant ownership checks belong on protected backend routes; the frontend cannot grant access by submitting a merchant ID.
 
 ## Run the frontend
 
@@ -48,6 +61,8 @@ With the backend virtual environment active:
 cd backend
 python -m pytest tests
 ```
+
+Authentication tests use the test database fixture and a test-only JWT key. They do not require a real JWT secret.
 
 ## Run the backend database
 
