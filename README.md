@@ -110,6 +110,18 @@ Merchants can open **Refunds** from the Orders or Returns screen. Select an orde
 
 Refund creation records a decision and does not send money or call a payment provider. The order and optional return request must belong to the signed-in merchant, and a linked return request must refer to the same order. The amount must be positive with at most two decimal places. The three-letter currency code must match the order currency. Supported statuses are `requested`, `approved`, `rejected`, and `recorded`.
 
+## Customer support
+
+Merchants can open **Support** from the Orders screen. Tickets store the customer's name and email, a subject, and a description. An order and a merchant user can be linked during creation or from the ticket details.
+
+- `GET /api/v1/support/tickets` lists the signed-in merchant's tickets. It accepts `page`, `page_size`, and `status`.
+- `POST /api/v1/support/tickets` creates a ticket with `customer_name`, `customer_email`, `subject`, `description`, and optional `order_id` and `assigned_to_user_id`.
+- `GET /api/v1/support/tickets/{ticket_id}` returns ticket details.
+- `PATCH /api/v1/support/tickets/{ticket_id}` accepts `status`, `order_id`, and `assigned_to_user_id`. Send `null` to clear an order or assignee.
+- `GET /api/v1/support/assignees` lists eligible merchant users by ID and email. It accepts `page` and `page_size`.
+
+New tickets start as `open`. The supported statuses are `open`, `in_progress`, `resolved`, and `closed`. The API verifies that any order or assignee belongs to the signed-in merchant. Tickets use the `support_tickets` table from the initial database migration.
+
 ## Run frontend tests
 
 From the repository root:

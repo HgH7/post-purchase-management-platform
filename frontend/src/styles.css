@@ -233,6 +233,43 @@ input:focus {
   white-space: pre-wrap;
 }
 
+.support-picker .pagination {
+  margin-top: 8px;
+}
+
+.support-field {
+  display: grid;
+  flex: 1;
+  gap: 7px;
+  min-width: 0;
+}
+
+.support-field select {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid #d6dfd9;
+  border-radius: 9px;
+  background: #fff;
+  color: #17211d;
+  font: inherit;
+}
+
+.support-dialog {
+  width: min(520px, calc(100% - 32px));
+  max-height: calc(100% - 32px);
+  overflow-y: auto;
+  color: inherit;
+}
+
+.support-dialog .section-heading h2 {
+  margin: 0;
+}
+
+.support-dialog::backdrop {
+  background: rgb(24 40 32 / 45%);
+}
+
 .form-row {
   display: grid;
   grid-template-columns: 1fr 90px;

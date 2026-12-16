@@ -18,7 +18,7 @@ const emptyForm = {
 };
 const statuses = ["pending", "processing", "shipped", "delivered", "cancelled"];
 
-function OrderManagement({ token, onSignOut, onReturns, onRefunds }) {
+function OrderManagement({ token, onSignOut, onReturns, onRefunds, onSupport }) {
   const [orders, setOrders] = useState([]);
   const [page, setPage] = useState(1);
   const [total, setTotal] = useState(0);
@@ -106,6 +106,7 @@ function OrderManagement({ token, onSignOut, onReturns, onRefunds }) {
         <div className="merchant-actions">
           <button className="secondary" onClick={onReturns}>Returns &amp; exchanges</button>
           <button className="secondary" onClick={onRefunds}>Refunds</button>
+          <button className="secondary" onClick={onSupport}>Support</button>
           <button className="secondary" onClick={onSignOut}>Sign out</button>
         </div>
       </header>

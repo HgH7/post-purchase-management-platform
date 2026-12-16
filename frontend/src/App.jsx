@@ -4,6 +4,7 @@ import MerchantManagement from "./MerchantManagement.jsx";
 import OrderManagement from "./OrderManagement.jsx";
 import ReturnManagement from "./ReturnManagement.jsx";
 import RefundManagement from "./RefundManagement.jsx";
+import SupportManagement from "./SupportManagement.jsx";
 import "./styles.css";
 
 function App() {
@@ -80,6 +81,9 @@ function App() {
   // This selects the matching screen; protected API routes still enforce permissions.
   if (role === "platform_admin") return <MerchantManagement token={token} onSignOut={signOut} />;
   if (role === "merchant") {
+    if (merchantPage === "support") {
+      return <SupportManagement token={token} onSignOut={signOut} onOrders={() => setMerchantPage("orders")} />;
+    }
     if (merchantPage === "refunds") {
       return (
         <RefundManagement
@@ -93,7 +97,15 @@ function App() {
     if (merchantPage === "returns") {
       return <ReturnManagement token={token} onSignOut={signOut} onOrders={() => setMerchantPage("orders")} onRefunds={() => setMerchantPage("refunds")} />;
     }
-    return <OrderManagement token={token} onSignOut={signOut} onReturns={() => setMerchantPage("returns")} onRefunds={() => setMerchantPage("refunds")} />;
+    return (
+      <OrderManagement
+        token={token}
+        onSignOut={signOut}
+        onReturns={() => setMerchantPage("returns")}
+        onRefunds={() => setMerchantPage("refunds")}
+        onSupport={() => setMerchantPage("support")}
+      />
+    );
   }
 
   return <main className="login-page"><p className="message error" role="alert">{error || "Unable to load your account."}</p></main>;
