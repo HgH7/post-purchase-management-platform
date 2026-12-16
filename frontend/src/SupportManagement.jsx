@@ -221,7 +221,7 @@ function TicketDetails({ token, ticketId, onClose, onUpdated }) {
   );
 }
 
-export default function SupportManagement({ token, onOrders, onSignOut }) {
+export default function SupportManagement({ token, onOrders, onSignOut, onDashboard }) {
   const [list, setList] = useState(null);
   const [page, setPage] = useState(1);
   const [status, setStatus] = useState("");
@@ -258,6 +258,7 @@ export default function SupportManagement({ token, onOrders, onSignOut }) {
       <header className="order-topbar">
         <h1>Customer support</h1>
         <div className="merchant-actions">
+          <button className="secondary" type="button" onClick={onDashboard}>Dashboard</button>
           <button className="secondary" type="button" onClick={onOrders}>Orders</button>
           <button className="secondary" type="button" onClick={onSignOut}>Sign out</button>
         </div>

@@ -5,6 +5,8 @@ import OrderManagement from "./OrderManagement.jsx";
 import ReturnManagement from "./ReturnManagement.jsx";
 import RefundManagement from "./RefundManagement.jsx";
 import SupportManagement from "./SupportManagement.jsx";
+import Dashboard from "./Dashboard.jsx";
+import Reports from "./Reports.jsx";
 import "./styles.css";
 
 function App() {
@@ -14,7 +16,7 @@ function App() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [checkingSession, setCheckingSession] = useState(Boolean(token));
-  const [merchantPage, setMerchantPage] = useState("orders");
+  const [merchantPage, setMerchantPage] = useState("dashboard");
 
   useEffect(() => {
     if (!token) return;
@@ -55,7 +57,7 @@ function App() {
     sessionStorage.removeItem("accessToken");
     setToken(null);
     setRole(null);
-    setMerchantPage("orders");
+    setMerchantPage("dashboard");
   }
 
   if (token && checkingSession) {
@@ -81,8 +83,14 @@ function App() {
   // This selects the matching screen; protected API routes still enforce permissions.
   if (role === "platform_admin") return <MerchantManagement token={token} onSignOut={signOut} />;
   if (role === "merchant") {
+    if (merchantPage === "dashboard") {
+      return <Dashboard token={token} onNavigate={setMerchantPage} onSignOut={signOut} />;
+    }
+    if (merchantPage === "reports") {
+      return <Reports token={token} onNavigate={setMerchantPage} onSignOut={signOut} />;
+    }
     if (merchantPage === "support") {
-      return <SupportManagement token={token} onSignOut={signOut} onOrders={() => setMerchantPage("orders")} />;
+      return <SupportManagement token={token} onSignOut={signOut} onOrders={() => setMerchantPage("orders")} onDashboard={() => setMerchantPage("dashboard")} />;
     }
     if (merchantPage === "refunds") {
       return (
@@ -90,17 +98,20 @@ function App() {
           token={token}
           onSignOut={signOut}
           onOrders={() => setMerchantPage("orders")}
+          onDashboard={() => setMerchantPage("dashboard")}
           onReturns={() => setMerchantPage("returns")}
         />
       );
     }
     if (merchantPage === "returns") {
-      return <ReturnManagement token={token} onSignOut={signOut} onOrders={() => setMerchantPage("orders")} onRefunds={() => setMerchantPage("refunds")} />;
+      return <ReturnManagement token={token} onSignOut={signOut} onOrders={() => setMerchantPage("orders")} onRefunds={() => setMerchantPage("refunds")} onDashboard={() => setMerchantPage("dashboard")} />;
     }
     return (
       <OrderManagement
         token={token}
         onSignOut={signOut}
+        onDashboard={() => setMerchantPage("dashboard")}
+        onReports={() => setMerchantPage("reports")}
         onReturns={() => setMerchantPage("returns")}
         onRefunds={() => setMerchantPage("refunds")}
         onSupport={() => setMerchantPage("support")}

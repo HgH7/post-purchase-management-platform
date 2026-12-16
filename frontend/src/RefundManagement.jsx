@@ -186,7 +186,7 @@ function RefundDetails({ token, refundId, onUpdated }) {
   );
 }
 
-function RefundManagement({ token, onSignOut, onOrders, onReturns }) {
+function RefundManagement({ token, onSignOut, onOrders, onReturns, onDashboard }) {
   const [list, setList] = useState(null);
   const [page, setPage] = useState(1);
   const [filter, setFilter] = useState("");
@@ -224,6 +224,7 @@ function RefundManagement({ token, onSignOut, onOrders, onReturns }) {
       <header className="order-topbar">
         <div><p className="eyebrow">Merchant workspace</p><h1>Refunds</h1></div>
         <div className="merchant-actions">
+          <button className="secondary" onClick={onDashboard}>Dashboard</button>
           <button className="secondary" onClick={onOrders}>Orders</button>
           <button className="secondary" onClick={onReturns}>Returns &amp; exchanges</button>
           <button className="secondary" onClick={onSignOut}>Sign out</button>

@@ -195,6 +195,98 @@ input:focus {
   gap: 8px;
 }
 
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.metric-card {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+}
+
+.metric-label {
+  color: #536258;
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+
+.metric-value {
+  color: #214f39;
+  font-size: clamp(2rem, 4vw, 3rem);
+  letter-spacing: -0.05em;
+  line-height: 1;
+}
+
+.dashboard-intro {
+  margin-top: 22px;
+}
+
+.dashboard-intro p {
+  margin: -8px 0 20px;
+}
+
+.report-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.reports-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 20px;
+}
+
+.report-panel h2 {
+  margin-bottom: 18px;
+}
+
+.bar-list {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bar-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 6px;
+  color: #45554b;
+  font-size: 0.9rem;
+}
+
+.bar-track {
+  height: 9px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #edf2ee;
+}
+
+.bar-track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #438365;
+}
+
+@media (max-width: 900px) {
+  .dashboard-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 640px) {
+  .dashboard-grid, .reports-grid { grid-template-columns: 1fr; }
+  .report-filters { align-items: stretch; }
+}
+
 .request-sidebar {
   display: grid;
   gap: 22px;
