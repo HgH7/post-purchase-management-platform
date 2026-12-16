@@ -36,12 +36,15 @@ def list_returns(
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=20, ge=1, le=100),
     request_status: RequestStatus | None = Query(default=None, alias="status"),
+    order_id: UUID | None = None,
     current_user: User = Depends(require_merchant),
     db: Session = Depends(get_db),
 ) -> ReturnListResponse:
     query = merchant_returns(db, current_user.merchant_id)
     if request_status is not None:
         query = query.filter(Return.status == request_status)
+    if order_id is not None:
+        query = query.filter(Return.order_id == order_id)
 
     total = query.count()
     items = (

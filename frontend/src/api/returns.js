@@ -2,9 +2,10 @@ import { apiRequest } from "./client.js";
 
 const returnsPath = "/api/v1/returns";
 
-export function listReturns(token, { page = 1, page_size = 20, status = "" } = {}) {
+export function listReturns(token, { page = 1, page_size = 20, status = "", order_id = "" } = {}) {
   const query = new URLSearchParams({ page, page_size });
   if (status) query.set("status", status);
+  if (order_id) query.set("order_id", order_id);
   return apiRequest(`${returnsPath}?${query}`, { token });
 }
 
