@@ -1,0 +1,37 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Platform Admin" as Admin
+actor Merchant
+
+rectangle "Post-Purchase Management Platform" {
+  usecase "Sign in" as UC_Login
+  usecase "View own profile" as UC_Profile
+  usecase "Manage merchant accounts" as UC_Merchants
+  usecase "Manage merchant platform access" as UC_Access
+  usecase "Manage own orders" as UC_Orders
+  usecase "Manage own returns and exchanges" as UC_Returns
+  usecase "Manage own refund records" as UC_Refunds
+  usecase "Manage own support tickets" as UC_Support
+  usecase "View own analytics and reports" as UC_Reports
+}
+
+Admin --> UC_Login
+Admin --> UC_Profile
+Admin --> UC_Merchants
+Admin --> UC_Access
+
+Merchant --> UC_Login
+Merchant --> UC_Profile
+Merchant --> UC_Orders
+Merchant --> UC_Returns
+Merchant --> UC_Refunds
+Merchant --> UC_Support
+Merchant --> UC_Reports
+
+note bottom of UC_Orders
+  Merchant operations are restricted
+  to the authenticated user's merchant.
+end note
+@enduml

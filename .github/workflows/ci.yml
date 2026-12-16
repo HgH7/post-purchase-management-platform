@@ -37,23 +37,13 @@ jobs:
           python-version: "3.12"
 
       - name: Install backend dependencies
-        run: |
-          if [ -f backend/requirements.txt ]; then
-            python -m pip install -r backend/requirements.txt
-          else
-            echo "::notice::Backend dependency installation skipped: backend/requirements.txt is not present yet."
-          fi
+        run: python -m pip install -r backend/requirements.txt
 
       - name: Run backend tests
         env:
           DATABASE_URL: postgresql+psycopg://postgres:postgres@localhost:5432/post_purchase_test
           TEST_DATABASE_URL: postgresql+psycopg://postgres:postgres@localhost:5432/post_purchase_test
         run: |
-          if [ ! -d backend/app ] || [ ! -d backend/tests ] || [ ! -f backend/requirements.txt ]; then
-            echo "::notice::Backend tests skipped: backend/app, backend/tests, and backend/requirements.txt are required."
-            exit 0
-          fi
-
           cd backend
           python -m alembic upgrade head
           python -m pytest tests
@@ -71,24 +61,13 @@ jobs:
           node-version: "20"
 
       - name: Install frontend dependencies
-        run: |
-          if [ ! -f frontend/package.json ]; then
-            echo "::notice::Frontend dependency installation skipped: frontend/package.json is not present yet."
-          elif [ ! -f frontend/package-lock.json ]; then
-            echo "::error::frontend/package-lock.json is required for a reproducible npm ci install."
-            exit 1
-          else
-            npm ci --prefix frontend
-          fi
+        run: npm ci --prefix frontend
+
+      - name: Check frontend test files exist
+        run: test -n "$(find frontend -type f -name '*.test.js' -print -quit)"
 
       - name: Run frontend tests
         run: npm test --prefix frontend
 
       - name: Build frontend
-        run: |
-          if [ ! -f frontend/package.json ] || [ ! -f frontend/package-lock.json ] || [ ! -d frontend/src ]; then
-            echo "::notice::Frontend build skipped: frontend/package.json, frontend/package-lock.json, and frontend/src are required."
-            exit 0
-          fi
-
-          npm run build --prefix frontend
+        run: npm run build --prefix frontend
