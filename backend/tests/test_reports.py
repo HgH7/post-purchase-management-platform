@@ -102,6 +102,8 @@ def test_reports_aggregate_status_reason_currency_and_date_ranges(reports_client
 
 def test_reports_require_merchant_and_validate_dates(reports_client, db_session):
     owner = add_user(db_session, "auth-shop")
+    # The API handles requests in a separate database session.
+    db_session.commit()
     assert reports_client.get("/api/v1/reports/summary").status_code == 401
     assert reports_client.get(
         "/api/v1/reports/orders", headers=headers(owner),
