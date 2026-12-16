@@ -122,6 +122,17 @@ Merchants can open **Support** from the Orders screen. Tickets store the custome
 
 New tickets start as `open`. The supported statuses are `open`, `in_progress`, `resolved`, and `closed`. The API verifies that any order or assignee belongs to the signed-in merchant. Tickets use the `support_tickets` table from the initial database migration.
 
+## Merchant dashboard and reports
+
+Merchant users land on a dashboard with live counts for orders, requested returns, refund records, and open support tickets. The Reports screen provides order counts and sales totals by currency, returns grouped by status and reason, and refund counts and amounts by currency/status.
+
+- `GET /api/v1/reports/summary` returns the four dashboard counts.
+- `GET /api/v1/reports/orders` returns order counts, sales by currency, and counts by status.
+- `GET /api/v1/reports/returns` returns counts by status and reason.
+- `GET /api/v1/reports/refunds` returns refund counts and amounts by currency and status.
+
+All report endpoints require an authenticated merchant and accept optional inclusive `date_from` and `date_to` calendar dates. Orders use `order_date`; returns and refunds use their request timestamps; support tickets use `created_at`. The backend scopes every query to the authenticated merchant. Amounts remain separated by currency so totals in different currencies are never added together.
+
 ## Run frontend tests
 
 From the repository root:
