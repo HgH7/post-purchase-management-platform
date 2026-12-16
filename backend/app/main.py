@@ -8,6 +8,7 @@ from app.api.routes.merchants import router as merchants_router
 from app.api.routes.orders import router as orders_router
 from app.api.routes.returns import router as returns_router
 from app.api.routes.refunds import router as refunds_router
+from app.api.routes.support import router as support_router
 
 
 app = FastAPI(title="Post-Purchase Management Platform API")
@@ -29,6 +30,7 @@ app.include_router(merchants_router, prefix="/api/v1/merchants")
 app.include_router(orders_router, prefix="/api/v1/orders")
 app.include_router(returns_router, prefix="/api/v1/returns")
 app.include_router(refunds_router, prefix="/api/v1/refunds")
+app.include_router(support_router, prefix="/api/v1/support")
 
 
 @app.get("/health", tags=["health"])
