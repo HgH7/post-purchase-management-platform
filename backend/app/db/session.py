@@ -7,16 +7,12 @@ from dotenv import load_dotenv
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
 
-from app.db.url import normalize_database_url
-
 
 load_dotenv()
 
-DATABASE_URL = normalize_database_url(
-    os.getenv(
-        "DATABASE_URL",
-        "postgresql+psycopg://postgres:postgres@localhost:5432/post_purchase",
-    )
+DATABASE_URL = os.getenv(
+    "DATABASE_URL",
+    "postgresql+psycopg://postgres:postgres@localhost:5432/post_purchase",
 )
 
 engine = create_engine(DATABASE_URL, pool_pre_ping=True)

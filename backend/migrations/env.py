@@ -5,7 +5,6 @@ from alembic import context
 from dotenv import load_dotenv
 from sqlalchemy import engine_from_config, pool
 
-from app.db.url import normalize_database_url
 from app.models import Base
 
 
@@ -18,9 +17,7 @@ target_metadata = Base.metadata
 
 
 def get_database_url() -> str:
-    return normalize_database_url(
-        os.getenv("DATABASE_URL", config.get_main_option("sqlalchemy.url"))
-    )
+    return os.getenv("DATABASE_URL", config.get_main_option("sqlalchemy.url"))
 
 
 def run_migrations_offline() -> None:
