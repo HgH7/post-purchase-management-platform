@@ -1,0 +1,31 @@
+@startuml
+actor Merchant
+participant "React frontend" as React
+participant "FastAPI" as API
+participant "Authentication dependency" as Auth
+participant "Order route" as Orders
+participant "SQLAlchemy session" as DB
+database PostgreSQL
+
+Merchant -> React: Open the order list
+React -> API: GET /api/v1/orders\nAuthorization: Bearer token
+API -> Auth: Verify token and load user
+Auth -> DB: Load user by token subject
+DB -> PostgreSQL: SELECT user
+PostgreSQL --> DB: User row
+DB --> Auth: User and role
+Auth --> API: Authenticated merchant
+API -> Orders: Validate request and role
+Orders -> DB: Query orders by merchant_id\nApply filters and pagination
+DB -> PostgreSQL: SELECT matching orders
+PostgreSQL --> DB: Order rows and count
+DB --> Orders: Results
+Orders --> API: Order list response
+API --> React: 200 JSON response
+React --> Merchant: Display orders
+
+note over Orders,DB
+  The merchant ID comes from the authenticated
+  user, never from a browser-supplied value.
+end note
+@enduml

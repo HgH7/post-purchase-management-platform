@@ -1,5 +1,42 @@
 # Post-Purchase Management Platform
 
+The Post-Purchase Management Platform helps ecommerce businesses manage work after an order is placed. Merchants manage their own orders, returns and exchanges, refund records, support tickets, and reports. Platform admins manage merchant accounts and platform access.
+
+## Main features
+
+- Authentication and role-based access
+- Merchant account management
+- Order management and manual tracking details
+- Returns, exchanges, and refund records
+- Customer support tickets
+- Merchant dashboard and reports
+
+Each merchant can access only their own operational data. The platform records refund decisions but does not process payments, and it does not connect to shipping providers.
+
+## Technologies
+
+- React and Vite for the frontend
+- Python and FastAPI for the backend API
+- PostgreSQL and SQLAlchemy for data storage
+- JWT access tokens for protected API requests
+
+## Project documents
+
+- [Project scope](docs/project-scope.md)
+- [Software Requirements Specification](docs/SRS.md)
+- [System architecture](docs/architecture.md)
+- [Database design](docs/database-design.md)
+- [Entity relationship diagram](diagrams/er-diagram.md)
+- [Use case diagram](diagrams/use-case-diagram.puml)
+- [Class diagram](diagrams/class-diagram.puml)
+- [Order request sequence diagram](diagrams/order-request-sequence.puml)
+- [Milestones](docs/milestones.md)
+- [Development workflow](docs/development-workflow.md)
+- [Scrum meeting notes template](docs/scrum/meeting-notes-template.md)
+
+## Deployment
+
+The repository does not currently include a deployment configuration or a confirmed public application URL. Deployment work is tracked in [issue #32](https://github.com/HgH7/post-purchase-management-platform/issues/32). Add the link here after the team deploys and verifies both the frontend and backend.
 
 ## Requirements
 
