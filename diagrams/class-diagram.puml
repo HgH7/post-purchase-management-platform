@@ -1,0 +1,82 @@
+@startuml
+skinparam classAttributeIconSize 0
+
+class Merchant {
+  id: UUID
+  name: string
+  is_active: boolean
+}
+
+class User {
+  id: UUID
+  merchant_id: UUID?
+  email: string
+  password_hash: string
+  role: platform_admin | merchant
+}
+
+class Order {
+  id: UUID
+  merchant_id: UUID
+  external_order_number: string
+  customer_name: string
+  customer_email: string
+  order_date: datetime
+  total_amount: decimal
+  currency: string
+  status: string
+  tracking_number: string?
+}
+
+class Return {
+  id: UUID
+  merchant_id: UUID
+  order_id: UUID
+  request_type: return | exchange
+  reason: text
+  status: string
+}
+
+class Refund {
+  id: UUID
+  merchant_id: UUID
+  order_id: UUID
+  return_id: UUID?
+  amount: decimal
+  currency: string
+  status: string
+}
+
+class SupportTicket {
+  id: UUID
+  merchant_id: UUID
+  order_id: UUID?
+  assigned_to_user_id: UUID?
+  customer_name: string
+  customer_email: string
+  subject: string
+  description: text
+  status: string
+}
+
+Merchant "0..1" -- "0..*" User
+Merchant "1" -- "0..*" Order
+Merchant "1" -- "0..*" Return
+Merchant "1" -- "0..*" Refund
+Merchant "1" -- "0..*" SupportTicket
+Order "1" -- "0..*" Return
+Order "1" -- "0..*" Refund
+Order "0..1" -- "0..*" SupportTicket
+Return "0..1" -- "0..*" Refund
+User "0..1" -- "0..*" SupportTicket : assigned to
+
+note bottom of User
+  A merchant user has a merchant_id.
+  A platform admin does not.
+end note
+
+note bottom of Refund
+  Refunds record decisions only;
+  they do not transfer money.
+end note
+@enduml
