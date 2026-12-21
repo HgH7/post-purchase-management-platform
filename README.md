@@ -36,7 +36,7 @@ Each merchant can access only their own operational data. The platform records r
 
 ## Deployment
 
-The repository does not currently include a deployment configuration or a confirmed public application URL. Deployment work is tracked in [issue #32](https://github.com/HgH7/post-purchase-management-platform/issues/32). Add the link here after the team deploys and verifies both the frontend and backend.
+The [deployment guide](docs/deployment.md) covers the proposed temporary demo on Vercel and Neon. Deployment is tracked in [issue #32](https://github.com/HgH7/post-purchase-management-platform/issues/32). Add the frontend and API links here after the hosted application passes verification.
 
 ## Requirements
 

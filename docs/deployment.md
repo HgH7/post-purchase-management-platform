@@ -1,25 +1,25 @@
-# Deployment setup
+# Temporary Vercel demo
 
-The Render Blueprint in [`render.yaml`](../render.yaml) defines the React static site, FastAPI service, and PostgreSQL database. It uses the free plans for a temporary course demonstration. Review [Render's free-service limits](https://render.com/docs/free) before creating the resources: the free API can sleep when idle, and the free PostgreSQL database expires after 30 days. Use a paid database plan if the project needs persistent hosted data beyond that period.
+Use two Vercel Hobby projects and one standalone Neon Free PostgreSQL 16 database. Each Vercel project receives a self-contained source directory. The `frontend` project serves the Vite `dist` build. The `backend` project detects `app/main.py` and `requirements.txt` and serves the existing FastAPI app as a Python Function. Use the projects' assigned HTTPS production domains. [Vite on Vercel](https://vercel.com/docs/frameworks/frontend/vite) · [FastAPI on Vercel](https://vercel.com/docs/frameworks/backend/fastapi)
 
-## First-time setup
+## Cost and limits
 
-1. In Render, create a Blueprint from this repository and select `render.yaml`.
-2. Confirm the services use the free plans. The Blueprint generates `JWT_SECRET_KEY` and connects the API to PostgreSQL.
-3. In the API service settings, set `CORS_ORIGINS` to the frontend's public URL. In the frontend service settings, set `VITE_API_BASE_URL` to the API's public URL. Save the changes and deploy both services again. The service URLs are assigned during setup, so the Blueprint leaves these two values for this step.
-4. After the API and frontend services are created, copy each service's Deploy Hook URL from its Render settings.
-5. In the GitHub repository, add these Actions secrets:
-   - `RENDER_BACKEND_DEPLOY_HOOK_URL`
-   - `RENDER_FRONTEND_DEPLOY_HOOK_URL`
-6. Add the Actions repository variable `RENDER_DEPLOYMENT_ENABLED` with the value `true`.
+- **Vercel Hobby costs $0** for personal, non-commercial use. Use an individual Hobby workspace for the demo and confirm signup stays on Hobby without requesting a card. Allowances include 1 million function invocations, 4 active CPU hours, and 100 GB of fast data transfer. Hobby functions using Fluid Compute have a 300-second maximum duration, and Python function bundles have a 500 MB uncompressed limit. Review the workspace's usage before sharing the demo. [Vercel Hobby](https://vercel.com/docs/plans/hobby) · [Function limits](https://vercel.com/docs/functions/limitations)
+- **Neon Free costs $0 and explicitly requires no card.** The current plan includes 1 GB of storage, 100 compute unit-hours per project per month, and 5 GB of monthly public transfer per project. Idle compute can suspend and resume on connection. Quota exhaustion can make the database unavailable until allowances reset. Choose a Neon region close to the Vercel API's function region. Use synthetic data. [Neon pricing](https://neon.com/pricing) · [Neon plan limits](https://neon.com/docs/introduction/plans) · [Scale to zero](https://neon.com/docs/introduction/scale-to-zero)
+- GitHub Actions uses standard hosted runners, which are free for this public repository. [GitHub Actions billing](https://docs.github.com/en/billing/concepts/product-billing/github-actions)
 
-The Render services have automatic deploys disabled. GitHub Actions triggers their deploy hooks only after the `CI` workflow succeeds on a push to `main`. Deployment remains disabled until the repository variable is enabled.
+## Setup after approval
 
-## Verify the deployment
+1. In the approved Hobby workspace, create two empty projects with [`vercel project create`](https://vercel.com/docs/cli/project#create). Leave their Root Directory at the default because the workflow uploads the `backend` and `frontend` directories separately. Select **FastAPI** for the backend and **Vite** with Node 22 for the frontend. Keep build and output overrides unset on the backend. Leave Git unconnected so Vercel cannot deploy a pull request or commit independently of CI.
+2. Create a standalone Neon Free project on PostgreSQL 16. Run the API against the **pooled** Neon endpoint and run Alembic against the **direct** endpoint for the same database and branch. Retain Neon's TLS query parameters. The existing URL handling converts ordinary PostgreSQL URLs to the SQLAlchemy psycopg 3 dialect. [Neon connection pooling](https://neon.com/docs/connect/connection-pooling)
+3. In the backend project's Production environment, set `DATABASE_URL` to the pooled endpoint, set `JWT_SECRET_KEY` through the approved secret-management process, and set `CORS_ORIGINS` to the frontend's production origin. In the frontend project's Production environment, set `VITE_API_BASE_URL` to the backend's production origin. Use HTTPS origins without paths or trailing slashes. Vite embeds its API origin at build time. Use the stable production domains from the project settings. [Vercel environment variables](https://vercel.com/docs/environment-variables)
+4. In GitHub Actions, configure `VERCEL_ORG_ID`, `VERCEL_BACKEND_PROJECT_ID`, and `VERCEL_FRONTEND_PROJECT_ID` as repository variables. Store the deploy token as `VERCEL_TOKEN` and the direct Neon connection URL as `NEON_MIGRATION_DATABASE_URL` in Actions secrets. Once both projects and the database are ready, use `VERCEL_DEPLOYMENT_ENABLED=true` to enable the job. [Vercel CLI deployment credentials](https://vercel.com/docs/cli/deploying-from-cli#deploying-from-a-cicd-pipeline)
+5. Agree on a way to create demo login identities for a platform admin and a merchant. Creating a merchant business record in the app does not create a user identity. [Account provisioning decision](SRS.md#13-review-status-and-open-decisions)
 
-- Open the frontend URL shown by Render.
-- Open the API URL with `/health` appended and confirm it returns `{"status":"ok"}`.
-- Use the API URL and frontend URL shown in Render; do not copy secret deploy hook URLs into documentation.
-- After verification, add the public frontend and API URLs to the README.
+## Deployment and verification
 
-If a deployment fails, check the matching Render service logs and the `Deploy to Render` GitHub Actions run. Never add database credentials, JWT secrets, or deploy hook URLs to source control.
+The [CI workflow](../.github/workflows/ci.yml) runs both test jobs first. Deployment requires an enabled push to `main` whose commit is still current. A single job applies Alembic to Neon, archives the exact tested source, and submits the API and then the frontend to Vercel for remote builds. Migration runs once per deployment job. Keep migrations compatible with the previous release because a successful migration can precede a failed application build. [Vercel CLI deploy](https://vercel.com/docs/cli/deploy)
+
+Standard Protection leaves stable production domains accessible and protects generated deployment URLs. Confirm the approved workspace's defaults before sharing. If the production domains require Vercel Authentication, resolve access with the team before running the cross-origin browser demo. [Vercel Deployment Protection](https://vercel.com/docs/deployment-protection#standard-protection)
+
+After the first approved deployment, open the stable API domain with `/health` appended and confirm `{"status":"ok"}`. Open the frontend's stable domain, sign in as the approved demo merchant, and load Dashboard or Orders. A successful signed-in read verifies the browser origin, API, and hosted PostgreSQL together. The health route verifies the API process alone. Record the successful Actions run and the verified public URLs in [issue #32](https://github.com/HgH7/post-purchase-management-platform/issues/32) and the README.
