@@ -34,9 +34,14 @@ Each merchant can access only their own operational data. The platform records r
 - [Development workflow](docs/development-workflow.md)
 - [Scrum meeting notes template](docs/scrum/meeting-notes-template.md)
 
-## Deployment
+## Temporary demo
 
-The [deployment guide](docs/deployment.md) covers the proposed temporary demo on Vercel and Neon. Deployment is tracked in [issue #32](https://github.com/HgH7/post-purchase-management-platform/issues/32). Add the frontend and API links here after the hosted application passes verification.
+This temporary Vercel and Neon demo was deployed manually from `108adc9`. Team approval and CI-gated deployment are pending under [issue #32](https://github.com/HgH7/post-purchase-management-platform/issues/32).
+
+- [Public web app](https://post-purchase-demo-web.vercel.app)
+- [Public API health check](https://post-purchase-demo-api.vercel.app/health)
+
+See the [deployment guide](docs/deployment.md) for verification results, the CI activation plan, and demo account provisioning.
 
 ## Requirements
 
