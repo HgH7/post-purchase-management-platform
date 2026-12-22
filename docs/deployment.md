@@ -48,6 +48,32 @@ The deploy job uses the `vercel-demo-production` GitHub environment. Each Vercel
 
 ## Least-access demo account
 
-After approval, an existing authorized database operator can create one active synthetic merchant and one `merchant` user linked to it in a single transaction against the initialized Neon database. The bootstrap operation needs only the relevant reads and inserts on `merchants` and `users`. The registered user record needs a valid email, that merchant's ID, and a password hash generated with the app's `get_password_hash()` helper. Prompt privately for the demo password, persist only its hash, and deliver the sign-in details through the approved private channel. [Account provisioning decision](SRS.md#13-review-status-and-open-decisions) · [Password hashing helper](../backend/app/core/security.py)
+The university demo uses a pre-provisioned merchant account for demonstration only. Use synthetic customer, order, and support data in this tenant. Students and reviewers sign in with the demo account through the existing login screen. [Account provisioning decision](SRS.md#13-review-status-and-open-decisions)
 
-The tester needs only the app login. The merchant role confines it to its synthetic tenant, so the demo needs neither a platform-admin user nor GitHub, Vercel, or Neon access for the tester. Verify it by signing in and opening Dashboard or Orders. After the demo, an authorized operator can deactivate the synthetic merchant to end access. [Merchant role and deactivation checks](../backend/app/api/dependencies.py)
+### Provision the account
+
+An authorized database operator runs the [provisioning script](../backend/scripts/provision_demo_account.py) interactively from a checkout with the backend requirements installed. Verify that the connection points to the already-migrated Neon branch and database used by the demo API. Use a current direct TLS PostgreSQL connection for a role with database and schema access and `SELECT` and `INSERT` on `merchants` and `users`.
+
+In PowerShell 7, from the repository root, use a terminal with the backend Python environment activated:
+
+```powershell
+Set-Location backend
+$env:DATABASE_URL = Read-Host -MaskInput 'Direct Neon connection URL'
+try {
+    python -m scripts.provision_demo_account --apply
+} finally {
+    Remove-Item Env:DATABASE_URL -ErrorAction SilentlyContinue
+}
+```
+
+`DATABASE_URL` is the only required environment variable. Use the operator's authorized Neon connection and enter it at the masked prompt. The script reads it from the process environment. It uses the deployed schema without running migrations. The deployed API uses its existing signing key for login, and provisioning doesn't require that key.
+
+Generate a unique password of at least 16 characters in a password manager and enter it twice at the hidden prompts. Give the reviewer the email `university-demo@example.com` and password through approved private sharing, separately from any database credentials. The script stores only the hash produced by the same [password helper](../backend/app/core/security.py) used by the application and never displays the password. Keep it out of terminal commands, logs, chat, and screenshots.
+
+The script inserts one active **University Submission Demo Merchant** and one linked user with the `merchant` role in a single transaction. It uses a fixed tenant ID and the reserved demo email. If both records already match, rerunning exits successfully without prompting, inserting another record, or replacing the password. An inactive merchant or conflicting record causes the script to stop. After the demo, an authorized operator can deactivate the synthetic merchant to revoke access. [Merchant role and deactivation checks](../backend/app/api/dependencies.py)
+
+### Verify production sign-in
+
+1. In a private browser window, open the [public demo](https://post-purchase-demo-web.vercel.app), sign in with `university-demo@example.com` and the privately shared password, and confirm **Dashboard** loads. The new tenant starts empty.
+2. In the browser's Network tab, confirm `POST /api/v1/auth/login`, `GET /api/v1/auth/me`, and `GET /api/v1/reports/summary` return HTTP `200`. The profile should show role `merchant` and a nonempty `merchant_id`. Keep request bodies and bearer tokens out of screenshots.
+3. Open **Orders** and confirm the account can load its own order list. Sign out when finished.
