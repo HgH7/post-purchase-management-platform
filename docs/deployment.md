@@ -51,3 +51,17 @@ The deploy job uses the `vercel-demo-production` GitHub environment. Each Vercel
 After approval, an existing authorized database operator can create one active synthetic merchant and one `merchant` user linked to it in a single transaction against the initialized Neon database. The bootstrap operation needs only the relevant reads and inserts on `merchants` and `users`. The registered user record needs a valid email, that merchant's ID, and a password hash generated with the app's `get_password_hash()` helper. Prompt privately for the demo password, persist only its hash, and deliver the sign-in details through the approved private channel. [Account provisioning decision](SRS.md#13-review-status-and-open-decisions) · [Password hashing helper](../backend/app/core/security.py)
 
 The tester needs only the app login. The merchant role confines it to its synthetic tenant, so the demo needs neither a platform-admin user nor GitHub, Vercel, or Neon access for the tester. Verify it by signing in and opening Dashboard or Orders. After the demo, an authorized operator can deactivate the synthetic merchant to end access. [Merchant role and deactivation checks](../backend/app/api/dependencies.py)
+
+### Repository provisioner
+
+The repository includes `backend/scripts/provision_demo_account.py` for an authorized operator. Run it from `backend/` against the target database with a direct TLS `DATABASE_URL`, for example:
+
+```powershell
+cd backend
+$env:DATABASE_URL = "postgresql+psycopg://..."
+python scripts/provision_demo_account.py --email demo@example.com --merchant-name "Demo Merchant"
+```
+
+The script prompts for the password, stores only its Argon2 hash, never prints the password, and refuses to convert a `platform_admin` account. An operator can also set `DEMO_PASSWORD` in the process environment, but should avoid command-history/terminal sharing. The live Neon operator must run this only with the authorized database URL; the repository does not contain Neon credentials.
+
+Public sign-up is not part of the MVP. Adding public account creation would also require tenant/role provisioning policy and should not be conflated with creating a controlled demo account.

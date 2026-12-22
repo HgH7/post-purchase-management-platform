@@ -17,13 +17,31 @@ export async function apiRequest(path, options = {}) {
     body = JSON.stringify(body);
   }
 
-  const response = await fetch(`${apiBaseUrl}${path}`, {
-    method: options.method || "GET",
-    headers,
-    body,
-  });
+  let response;
+  try {
+    response = await fetch(`${apiBaseUrl}${path}`, {
+      method: options.method || "GET",
+      headers,
+      body,
+    });
+  } catch (error) {
+    throw new Error(
+      `Unable to reach the API at ${apiBaseUrl}. Check the API URL and your network connection.`,
+      { cause: error },
+    );
+  }
 
-  const result = await response.json();
+  let result;
+  try {
+    result = await response.json();
+  } catch (error) {
+    throw new Error(
+      response.ok
+        ? "The API returned an invalid response."
+        : `The API request failed with HTTP ${response.status}.`,
+      { cause: error },
+    );
+  }
   if (!response.ok) {
     const detail = Array.isArray(result.detail)
       ? result.detail.map((item) => item.msg).join("; ")
