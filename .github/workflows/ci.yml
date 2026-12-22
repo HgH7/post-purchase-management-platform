@@ -79,6 +79,7 @@ jobs:
       github.event_name == 'push' &&
       github.ref == 'refs/heads/main' &&
       vars.VERCEL_DEPLOYMENT_ENABLED == 'true'
+    environment: vercel-demo-production
     runs-on: ubuntu-latest
     timeout-minutes: 20
     concurrency:
@@ -88,18 +89,23 @@ jobs:
       VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
       BACKEND_PROJECT_ID: ${{ vars.VERCEL_BACKEND_PROJECT_ID }}
       FRONTEND_PROJECT_ID: ${{ vars.VERCEL_FRONTEND_PROJECT_ID }}
+      API_ORIGIN: https://post-purchase-demo-api.vercel.app
+      WEB_ORIGIN: https://post-purchase-demo-web.vercel.app
     steps:
       - name: Check deployment configuration
         shell: bash
         env:
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-          MIGRATION_DATABASE_URL: ${{ secrets.NEON_MIGRATION_DATABASE_URL }}
+          API_TOKEN_CONFIGURED: ${{ secrets.VERCEL_API_TOKEN != '' }}
+          WEB_TOKEN_CONFIGURED: ${{ secrets.VERCEL_WEB_TOKEN != '' }}
+          MIGRATION_URL_CONFIGURED: ${{ secrets.NEON_MIGRATION_DATABASE_URL != '' }}
         run: |
           : "${VERCEL_ORG_ID:?Set VERCEL_ORG_ID}"
           : "${BACKEND_PROJECT_ID:?Set VERCEL_BACKEND_PROJECT_ID}"
           : "${FRONTEND_PROJECT_ID:?Set VERCEL_FRONTEND_PROJECT_ID}"
-          : "${VERCEL_TOKEN:?Set VERCEL_TOKEN}"
-          : "${MIGRATION_DATABASE_URL:?Set NEON_MIGRATION_DATABASE_URL}"
+          if [[ "$API_TOKEN_CONFIGURED" != true || "$WEB_TOKEN_CONFIGURED" != true || "$MIGRATION_URL_CONFIGURED" != true ]]; then
+            echo 'Set VERCEL_API_TOKEN, VERCEL_WEB_TOKEN, and NEON_MIGRATION_DATABASE_URL in vercel-demo-production.' >&2
+            exit 1
+          fi
           if [[ "$BACKEND_PROJECT_ID" == "$FRONTEND_PROJECT_ID" ]]; then
             echo 'The API and frontend must have distinct Vercel project IDs.' >&2
             exit 1
@@ -147,16 +153,63 @@ jobs:
           DATABASE_URL: ${{ secrets.NEON_MIGRATION_DATABASE_URL }}
         run: python -m alembic upgrade head
 
-      - name: Deploy the tested API and frontend sources
+      - name: Archive the tested commit
+        id: source
         if: steps.current.outputs.deploy == 'true'
         shell: bash
-        env:
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: |
           source_dir=$(mktemp -d "$RUNNER_TEMP/vercel-demo.XXXXXX")
           git archive "$GITHUB_SHA" backend frontend | tar -x -C "$source_dir"
+          echo "directory=$source_dir" >> "$GITHUB_OUTPUT"
 
-          VERCEL_PROJECT_ID="$BACKEND_PROJECT_ID" vercel deploy --prod --yes \
-            --cwd "$source_dir/backend" --token "$VERCEL_TOKEN" --meta "ciCommitSha=$GITHUB_SHA"
-          VERCEL_PROJECT_ID="$FRONTEND_PROJECT_ID" vercel deploy --prod --yes \
-            --cwd "$source_dir/frontend" --token "$VERCEL_TOKEN" --meta "ciCommitSha=$GITHUB_SHA"
+      - name: Deploy the tested API source
+        if: steps.current.outputs.deploy == 'true'
+        shell: bash
+        env:
+          SOURCE_DIR: ${{ steps.source.outputs.directory }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_API_TOKEN }}
+          VERCEL_PROJECT_ID: ${{ vars.VERCEL_BACKEND_PROJECT_ID }}
+        run: |
+          vercel deploy --prod --yes --project "$VERCEL_PROJECT_ID" \
+            --cwd "$SOURCE_DIR/backend" --meta "ciCommitSha=$GITHUB_SHA"
+
+      - name: Verify API health and database read
+        if: steps.current.outputs.deploy == 'true'
+        shell: bash
+        run: |
+          curl --fail --silent --show-error --retry 3 --max-time 30 "$API_ORIGIN/health" \
+            | python -c 'import json, sys; sys.exit(json.load(sys.stdin).get("status") != "ok")'
+
+          response_file="$RUNNER_TEMP/demo-db-probe.json"
+          status=$(curl --silent --show-error --max-time 30 --output "$response_file" \
+            --write-out '%{http_code}' \
+            --data-urlencode "username=ci-db-probe-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT@example.invalid" \
+            --data-urlencode 'password=invalid-probe-input' "$API_ORIGIN/api/v1/auth/login")
+          if [[ "$status" != 401 ]]; then
+            echo "Unexpected HTTP status from the database read probe: $status" >&2
+            exit 1
+          fi
+          python -c 'import json, sys; sys.exit(json.load(sys.stdin).get("detail") != "Incorrect email or password.")' < "$response_file"
+
+      - name: Deploy the tested frontend source
+        if: steps.current.outputs.deploy == 'true'
+        shell: bash
+        env:
+          SOURCE_DIR: ${{ steps.source.outputs.directory }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_WEB_TOKEN }}
+          VERCEL_PROJECT_ID: ${{ vars.VERCEL_FRONTEND_PROJECT_ID }}
+        run: |
+          vercel deploy --prod --yes --project "$VERCEL_PROJECT_ID" \
+            --cwd "$SOURCE_DIR/frontend" --meta "ciCommitSha=$GITHUB_SHA"
+
+      - name: Verify public frontend and CORS
+        if: steps.current.outputs.deploy == 'true'
+        shell: bash
+        run: |
+          curl --fail --silent --show-error --retry 3 --max-time 30 "$WEB_ORIGIN/" \
+            | grep -F 'id="root"' > /dev/null
+          curl --fail --silent --show-error --max-time 30 -D - -o /dev/null \
+            -X OPTIONS -H "Origin: $WEB_ORIGIN" \
+            -H 'Access-Control-Request-Method: POST' \
+            -H 'Access-Control-Request-Headers: content-type' "$API_ORIGIN/api/v1/auth/login" \
+            | tr -d '\r' | grep -iFx "access-control-allow-origin: $WEB_ORIGIN" > /dev/null
