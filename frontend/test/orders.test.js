@@ -30,6 +30,17 @@ test("login sends the email and password as form data", async (context) => {
   assert.equal(response.access_token, "test-token");
 });
 
+test("login reports API network failures clearly", async (context) => {
+  context.mock.method(globalThis, "fetch", async () => {
+    throw new TypeError("network down");
+  });
+
+  await assert.rejects(
+    login("shop@example.com", "secret"),
+    /Unable to reach the API at http:\/\/localhost:8000/,
+  );
+});
+
 test("order requests include the bearer token and encode filters", async (context) => {
   context.mock.method(globalThis, "fetch", async (url, options) => {
     assert.equal(
