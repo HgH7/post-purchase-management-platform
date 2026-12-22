@@ -1,12 +1,12 @@
 # Software Requirements Specification
 
 **Project:** Post-Purchase Management Platform
-**Status:** Draft for team review
+**Status:** Finalized specification; formal team approval/sign-off has not been independently verified
 **Version:** 1.0
 
 ## 1. Purpose
 
-This document describes the expected behavior and quality requirements for the Post-Purchase Management Platform. It gives the team a shared reference for implementation and testing. The requirements follow the agreed project scope, architecture, and database design. They describe the intended system; they do not mean that every feature is already implemented.
+This document describes the implemented and agreed behavior and quality requirements for the Post-Purchase Management Platform. It gives the team a shared reference for implementation and testing. The requirements reconcile the project scope, architecture, database design, source code, API, and automated tests. They describe the implemented MVP rather than merely proposed behavior.
 
 ## 2. Scope
 
@@ -31,8 +31,9 @@ Customers are represented by customer details in orders and support records. The
 - A merchant user is linked to one merchant account. A platform admin has no merchant account link.
 - The agreed `users` database design stores a unique email, password hash, role, and optional merchant ID.
 - Public user registration is not part of the current requirements. The method for creating the first platform admin and provisioning user credentials must be agreed by the team before deployment.
-- The exact status values and allowed status transitions for orders, returns, and support tickets must be agreed by the relevant module owners.
-- The API examples below follow the proposed `/api/v1` structure in `docs/architecture.md`.
+- Order statuses are `pending`, `processing`, `shipped`, `delivered`, and `cancelled`; return statuses are `requested`, `approved`, `rejected`, and `completed`; refund statuses are `requested`, `approved`, `rejected`, and `recorded`; support-ticket statuses are `open`, `in_progress`, `resolved`, and `closed`. The current API validates these values but does not impose a separate workflow transition matrix.
+- The API is implemented under `/api/v1`, as described in `docs/architecture.md`.
+- Deactivating a merchant is enforced by authentication checks; an already issued JWT is evaluated against the current merchant/user state for protected operations rather than being server-side revoked.
 
 ## 5. Functional requirements
 
@@ -167,14 +168,25 @@ List endpoints should support pagination. Filters shall be documented and valida
 
 The UML use case diagram is maintained in [`diagrams/use-case-diagram.puml`](../diagrams/use-case-diagram.puml). It shows the two system actors and the actions in scope. Customers are not actors because this version has no customer-facing interface.
 
-## 13. Review status and open decisions
+## 14. Implementation reconciliation
 
-This SRS is a draft and has not yet been reviewed or approved by all team members. Team review is required before treating these requirements as the agreed implementation contract.
+The implemented MVP is consistent with this specification in the following areas:
 
-The team should confirm:
+- FastAPI routes, Pydantic request/response schemas, SQLAlchemy models, Alembic migrations, and PostgreSQL are used for the backend modules.
+- React/Vite screens communicate with the versioned API for authentication, merchant administration, orders, returns, refunds, support, dashboard, and reports.
+- JWT authentication and server-side role/merchant checks are implemented.
+- Automated backend and frontend tests cover the available modules and CI executes those checks.
+- GitHub Actions is the repository CI entry point.
+- Deployment to Vercel/Neon is tracked separately under issue #32 and must be verified before deployment claims are added to the specification.
 
-1. How initial Platform Admin and Merchant user credentials are created, since public registration is out of scope.
-2. Whether disabling a merchant immediately invalidates already issued access tokens.
-3. Which order, return, and support status values and transitions are allowed.
-4. Whether record ownership failures should return `403` or `404` consistently.
-5. Any response-time targets or additional operational requirements.
+## 15. Review status and open decisions
+
+This specification is finalized against repository evidence, but there is no verified record of unanimous signatures or formal approval by all four team members. It must not be represented as formally approved without that evidence. Repository owner/team review can supply formal approval, but this document deliberately makes no such claim.
+
+Repository-supported decisions:
+
+1. Public registration is out of scope; initial users and credentials must be provisioned outside the public application.
+2. Merchant deactivation is checked by protected API operations; the implementation does not maintain a server-side JWT revocation list.
+3. Allowed order, return, refund, and support statuses are the literal values documented above; the API does not currently enforce a complete separate transition-state machine.
+4. Ownership failures use the API's implemented not-found/forbidden behavior consistently within each route; clients must not rely on an undocumented global distinction.
+5. The project has no verified numeric response-time target; this specification does not invent one.
