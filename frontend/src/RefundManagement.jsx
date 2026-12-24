@@ -222,7 +222,7 @@ function RefundManagement({ token, onSignOut, onOrders, onReturns, onDashboard }
   return (
     <main className="orders-page">
       <header className="order-topbar">
-        <div><p className="eyebrow">Merchant workspace</p><h1>Refunds</h1></div>
+        <div><p className="eyebrow">Merchant workspace</p><h1>kyt7tyfrt</h1></div>
         <div className="merchant-actions">
           <button className="secondary" onClick={onDashboard}>Dashboard</button>
           <button className="secondary" onClick={onOrders}>Orders</button>

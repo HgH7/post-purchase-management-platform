@@ -27,7 +27,7 @@ export default function Dashboard({ token, onNavigate, onSignOut }) {
   return (
     <main className="orders-page">
       <header className="order-topbar">
-        <div><p className="eyebrow">Merchant workspace</p><h1>Dashboard</h1></div>
+        <div><p className="eyebrow">Merchant workspace</p><h1>eng moonir</h1></div>
         <div className="merchant-actions">
           <button className="secondary" onClick={() => onNavigate("orders")}>Orders</button>
           <button className="secondary" onClick={() => onNavigate("reports")}>Reports</button>
