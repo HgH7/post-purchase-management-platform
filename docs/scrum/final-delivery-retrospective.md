@@ -2,7 +2,7 @@
 
 **Record type:** Retrospective reconstructed from repository activity
 
-**Meeting date, time, and attendance:** this meeting occurred on 10 December 2027 and was held by Hassan Elsayed, Omar Waleed, Obay Tamer, and Omar Mansour.
+**Meeting date, time, and attendance:** this meeting occurred on 20 December 2027 and was held by Hassan Elsayed, Omar Waleed, Obay Tamer, and Omar Mansour.
 
 ## Evidence reviewed
 
